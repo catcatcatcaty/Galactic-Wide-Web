@@ -1,4 +1,6 @@
 from asyncio import sleep
+from typing import List
+
 from disnake import (
     Embed,
     Forbidden,
@@ -184,10 +186,13 @@ class InterfaceHandler:
         self,
         feature_type: str,
         channel: TextChannel,
-        container: Embed,
+        container: Embed | List[Embed],
     ):
         try:
-            await channel.send(embed=container)
+            if isinstance(container, Embed):
+                await channel.send(embed=container)
+            else:
+                await channel.send(embeds=container)
         except (NotFound, Forbidden) as e:
             feature_list: BaseFeatureInteractionHandler = getattr(self, feature_type)
             if channel in feature_list:
@@ -206,7 +211,7 @@ class InterfaceHandler:
     async def send_feature(
         self,
         feature_type: str,
-        content: dict[str, Embed | Container],
+        content: dict[str, Embed | Container | List[Embed]],
         announcement_type: str = None,
     ):
         self.busy = True
