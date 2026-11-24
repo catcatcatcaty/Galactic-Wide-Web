@@ -550,12 +550,13 @@ class APIChangesCog(Cog):
                     total_changes.append(FieldWrapper(f"Planet #{planet.index} {planet.name} Region #{region.index} {region.name} {region.emoji} {region.owner.emoji} availability has changed", "Is **now available** ✅" if region.is_available else "Is **no longer available** ❌"))
 
                 # Region availability factor changes
-                if region.availability_factor != previous_region.availability_factor:
+                factor_change = region.availability_factor - previous_region.availability_factor
+                if factor_change > 0.02 or  factor_change < -0.02:
                     self.bot.logger.info(
                         f"api_changes | Changed Region Availability Factor: {planet.name} Region #{region.index} {region.name} - {previous_region.availability_factor} -> {region.availability_factor}"
                     )
                     total_changes.append(FieldWrapper(f"Planet #{planet.index} {planet.name} Region #{region.index} {region.name} {region.emoji} {region.owner.emoji} availability factor has changed",
-                        f"**{previous_region.availability_factor:.2%}** {Emojis.Stratagems.right} **{region.availability_factor:.2%}%**"
+                        f"**{previous_region.availability_factor:.2%}** {Emojis.Stratagems.right} **{region.availability_factor:.2%}**"
                               f"\n-# ({region.availability_factor - previous_region.availability_factor:+.2%})"))
 
                 # Region damage multiplier changes
