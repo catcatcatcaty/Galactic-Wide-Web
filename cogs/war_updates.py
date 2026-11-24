@@ -1,5 +1,7 @@
 from asyncio import to_thread
 from datetime import datetime, timezone
+from typing import List
+
 from disnake import DiscordServerError, File, HTTPException
 from disnake.ext.commands import Cog
 from disnake.ext.tasks import loop
@@ -9,19 +11,21 @@ from utils.containers import (
     RegionChangesContainer,
     CampaignChangesContainer,
 )
-from utils.dataclasses import CampaignChangesJson, DSSChangesJson, RegionChangesJson
+from utils.dataclasses import CampaignChangesJson, DSSChangesJson, RegionChangesJson, Subfaction, Subfactions
+from utils.dataclasses.SubfactionsChangeJson import SubfactionsChangesJson
 from utils.dataclasses.enums import EventType
-from utils.dbv2 import GWWGuilds
+from utils.dbv2 import GWWGuilds, GWWGuild
 from utils.embeds.campaign_changes_embed import campaign_changes_embed
 from utils.embeds.dss_changes_embed import dss_changes_embed
 from utils.embeds.region_changes_embed import region_changes_embed
+from utils.embeds.subfactions_changes_embed import subfactions_changes_embed
 from utils.maps import Maps
 
 
 class WarUpdatesCog(Cog):
     def __init__(self, bot: GalacticWideWebBot) -> None:
         self.bot = bot
-        self.loops = (self.campaign_check, self.dss_check, self.region_check)
+        self.loops = (self.campaign_check, self.dss_check, self.region_check, self.subfaction_check)
 
     def cog_load(self) -> None:
         for loop in self.loops:
@@ -581,6 +585,68 @@ class WarUpdatesCog(Cog):
         if error_handler:
             await error_handler.log_error(None, error, "region_check loop")
 
+    @loop(minutes=1)
+    async def subfaction_check(self) -> None:
+        update_start = datetime.now(tz=timezone.utc)
+        if not self.bot.ready:
+            self.bot.logger.warning("subfaction_check loop returning - the bot isn't ready")
+            return
+        if self.bot.interface_handler.busy:
+            self.bot.logger.warning(
+                "subfaction_check loop returning - the interface_handler is busy"
+            )
+            return
+        if not self.bot.data.previous_data:
+            self.bot.logger.warning(
+                "subfaction_check loop returning - previous data is missing"
+            )
+            return
+        unique_langs = GWWGuilds.unique_languages()
+        for sf in Subfactions._all:
+            added = [
+                p.index
+                for p in self.bot.data.formatted_data.planets.values()
+                if sf in p.subfactions and sf not in self.bot.data.previous_data.planets.get(p.index).subfactions
+            ]
+            removed = [
+                p.index
+                for p in self.bot.data.previous_data.planets.values()
+                if sf in p.subfactions and sf not in self.bot.data.formatted_data.planets.get(p.index).subfactions
+            ]
+            if not (added and removed):
+                continue
+            components = {
+                lang: subfactions_changes_embed(
+                    subfaction=sf,
+                    removed_planets=removed,
+                    added_planets=added,
+                    planets=self.bot.data.formatted_data.planets,
+                    json=SubfactionsChangesJson(
+                        lang_code_long=self.bot.json_dict["languages"][lang]["code_long"],
+                        container=self.bot.json_dict["languages"][lang]["containers"][
+                            "SubfactionsChangesEmbed"
+                        ]
+                    )
+                )
+                for lang in unique_langs
+            }
+            await self.bot.interface_handler.send_feature(
+                "subfactions_changes", components
+            )
+
+            self.bot.logger.info(
+                f"subfaction_check loop - sent subfactions_changes out to {len(self.bot.interface_handler.region_announcements)} channels in {(datetime.now(tz=timezone.utc) - update_start).total_seconds():.2f} seconds"
+            )
+
+    @subfaction_check.before_loop
+    async def before_subfaction_check(self) -> None:
+        await self.bot.wait_until_ready()
+
+    @subfaction_check.error
+    async def subfaction_check_error(self, error: Exception) -> None:
+        error_handler = self.bot.get_cog("ErrorHandlerCog")
+        if error_handler:
+            await error_handler.log_error(None, error, "subfaction_check loop")
 
 def setup(bot: GalacticWideWebBot) -> None:
     bot.add_cog(WarUpdatesCog(bot))

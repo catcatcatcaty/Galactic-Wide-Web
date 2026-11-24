@@ -5,6 +5,7 @@ from utils.mixins import EmbedReprMixin
 
 
 FEATURE_TYPES = [
+    "subfactions_changes",
     "api_changes",
     "dashboards",
     "maps",

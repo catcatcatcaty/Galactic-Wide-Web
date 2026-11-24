@@ -26,6 +26,12 @@ class InterfaceHandler:
         self.busy = False
         self.loaded = False
         all_guilds = GWWGuilds(fetch_all=True)
+        self.subfactions_changes = BaseFeatureInteractionHandler(
+            features=[
+                f for g in all_guilds for f in g.features if f.name == "subfactions_changes"
+            ],
+            bot=self.bot,
+        )
         self.api_changes = BaseFeatureInteractionHandler(
             features=[
                 f for g in all_guilds for f in g.features if f.name == "api_changes"
@@ -94,6 +100,7 @@ class InterfaceHandler:
             bot=self.bot,
         )
         self.lists = {
+            "subfactions_changes": self.subfactions_changes,
             "api_changes": self.api_changes,
             "dashboards": self.dashboards,
             "war_announcements": self.war_announcements,
@@ -253,7 +260,8 @@ class InterfaceHandler:
                         )
                         await sleep(self.wait_time)
             case (
-                "war_announcements"
+                "subfactions_changes"
+                | "war_announcements"
                 | "dss_announcements"
                 | "detailed_dispatches"
                 | "region_announcements"

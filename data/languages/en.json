@@ -310,6 +310,11 @@
                     "description": "-# Deploys periodic **Eagle Strafing Runs** during missions.\n-# The **HELLPOD SPACE OPTIMIZATION** Booster is automatically active for all missions."
                 }
             }
+        },
+        "SubfactionsChangesEmbed": {
+            "title": "Subfactions Changes!",
+            "added_on": "Have been deployed on",
+            "removed_on": "Have been withdrawn from"
         }
     },
     "ends": "Ends",

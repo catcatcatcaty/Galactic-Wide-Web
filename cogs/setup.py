@@ -26,6 +26,8 @@ from utils.maps import Maps
 from utils.setup import Setup
 
 FEATURE_INDEXES = {
+    "api_changes": 1,
+    "subfactions_changes": 2,
     "war_announcements": 5,
     "dss_announcements": 7,
     "region_announcements": 9,
@@ -49,6 +51,7 @@ ALLOWED_DROPDOWNS = {
     "language_select",
 }
 FEATURE_TYPES = [
+    "subfactions_changes"
     "api_changes",
     "dashboards",
     "maps",
@@ -703,7 +706,8 @@ class SetupCog(Cog):
                     guild.language = language
                     guild.save_changes()
             case (
-                  "api_changes"
+                  "subfactions_changes"
+                  | "api_changes"
                   | "detailed_dispatches"
                   | "dss_announcements"
                   | "major_order_updates"
@@ -752,7 +756,8 @@ class SetupCog(Cog):
                             pass
                         self.bot.interface_handler.maps.remove_entry(guild.guild_id)
                     case (
-                          "api_changes"
+                          "subfactions_changes"
+                          | "api_changes"
                           | "detailed_dispatches"
                           | "dss_announcements"
                           | "major_order_updates"
