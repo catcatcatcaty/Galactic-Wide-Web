@@ -3,7 +3,7 @@ from psycopg2 import connect
 from psycopg2.extras import Json, DictCursor
 from typing import Self
 from utils.mixins import ReprMixin
-from utils.dataclasses import Languages, Config
+from utils.dataclasses import Languages, Config, Subfaction
 
 
 def connection():
@@ -446,6 +446,54 @@ class PlanetRegions(list[PlanetRegion]):
             if region in self:
                 self.remove(region)
 
+@dataclass
+class SubfactionInfo(ReprMixin):
+    name: str
+    planet_indexes: list[int]
+
+class SubfactionsInfo(list[SubfactionInfo]):
+    def __init__(self):
+        with connection() as conn:
+            with conn.cursor() as curs:
+                curs.execute("SELECT * FROM war.subfactions")
+                records = curs.fetchall()
+                if records:
+                    for record in records:
+                        self.append(SubfactionInfo(*record))
+
+    def add(self, name: str, planet_indexes: list[int]) -> None:
+        with connection() as conn:
+            with conn.cursor() as curs:
+                curs.execute(
+                    query=f"INSERT INTO war.subfactions (name, planet_indexes) VALUES (%s, %s)",
+                    vars=(
+                        name,
+                        planet_indexes,
+                    ),
+                )
+                conn.commit()
+        self.append(
+            SubfactionInfo(
+                name, planet_indexes
+            )
+        )
+
+    def get_info_for_subfaction(self, subfaction: Subfaction) -> list[int]:
+        for sf in self:
+            if subfaction.eng_name == sf.name:
+                return sf.planet_indexes
+        return []
+
+    def delete(self, name):
+        with connection() as conn:
+            with conn.cursor() as curs:
+                curs.execute(
+                    query=f"DELETE FROM war.subfactions WHERE name = '{name}'"
+                )
+                conn.commit()
+            for sf in self:
+                if sf.name == name:
+                    self.remove(sf)
 
 class Databases:
     def __init__(self) -> None:
@@ -453,3 +501,4 @@ class Databases:
         self.war_campaigns = WarCampaigns()
         self.dss_info = DSSInfo()
         self.planet_regions = PlanetRegions()
+        self.subfactions = SubfactionsInfo()

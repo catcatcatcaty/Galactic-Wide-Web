@@ -250,3 +250,10 @@ class Subfactions:
         if enemy_id is None:
             return None
         return next((sf for sf in cls._all if enemy_id in sf.enemy_ids), None)
+
+
+    @classmethod
+    def get_from_name(cls, enemy_id: str | None) -> Subfaction | None:
+        if enemy_id is None:
+            return None
+        return next((sf for sf in cls._all if enemy_id == sf.eng_name), None)

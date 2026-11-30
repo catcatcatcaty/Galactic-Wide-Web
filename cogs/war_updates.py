@@ -1,6 +1,5 @@
 from asyncio import to_thread
 from datetime import datetime, timezone
-from typing import List
 
 from disnake import DiscordServerError, File, HTTPException
 from disnake.ext.commands import Cog
@@ -11,10 +10,11 @@ from utils.containers import (
     RegionChangesContainer,
     CampaignChangesContainer,
 )
-from utils.dataclasses import CampaignChangesJson, DSSChangesJson, RegionChangesJson, Subfaction, Subfactions
+from utils.dataclasses import CampaignChangesJson, DSSChangesJson, RegionChangesJson, Subfaction, Subfactions, Faction, \
+    Factions
 from utils.dataclasses.SubfactionsChangeJson import SubfactionsChangesJson
 from utils.dataclasses.enums import EventType
-from utils.dbv2 import GWWGuilds, GWWGuild
+from utils.dbv2 import GWWGuilds, GWWGuild, SubfactionInfo
 from utils.embeds.campaign_changes_embed import campaign_changes_embed
 from utils.embeds.dss_changes_embed import dss_changes_embed
 from utils.embeds.region_changes_embed import region_changes_embed
@@ -603,27 +603,35 @@ class WarUpdatesCog(Cog):
             return
         unique_langs = GWWGuilds.unique_languages()
         for sf in Subfactions._all:
-            added = [
+            added_indexes = [
                 p.index
                 for p in self.bot.data.formatted_data.planets.values()
-                if sf in p.subfactions and sf not in self.bot.data.previous_data.planets.get(p.index).subfactions
+                    if sf in p.subfactions and p.index not in self.bot.databases.subfactions.get_info_for_subfaction(sf) and (p.faction is not Factions.humans or p.active_campaign or sf.faction is Factions.humans)
             ]
-            removed = [
-                p.index
-                for p in self.bot.data.previous_data.planets.values()
-                if sf in p.subfactions and sf not in self.bot.data.formatted_data.planets.get(p.index).subfactions
+            removed_indexes = [
+                p
+                for p in self.bot.databases.subfactions.get_info_for_subfaction(sf)
+                    if sf not in self.bot.data.formatted_data.planets.get(p).subfactions
             ]
-            if not (added and removed):
+            if not added_indexes and not removed_indexes:
                 continue
+            old_indexes = self.bot.databases.subfactions.get_info_for_subfaction(sf).copy()
+            new_indexes = [
+                index
+                for index in old_indexes
+                    if index not in removed_indexes
+            ] + added_indexes
+            self.bot.databases.subfactions.delete(sf.eng_name)
+            self.bot.databases.subfactions.add(sf.eng_name, new_indexes)
             components = {
                 lang: subfactions_changes_embed(
                     subfaction=sf,
-                    removed_planets=removed,
-                    added_planets=added,
+                    removed_planets=removed_indexes,
+                    added_planets=added_indexes,
                     planets=self.bot.data.formatted_data.planets,
                     json=SubfactionsChangesJson(
                         lang_code_long=self.bot.json_dict["languages"][lang]["code_long"],
-                        container=self.bot.json_dict["languages"][lang]["containers"][
+                        container=self.bot.json_dict["languages"][lang]["embeds"][
                             "SubfactionsChangesEmbed"
                         ]
                     )
@@ -635,7 +643,7 @@ class WarUpdatesCog(Cog):
             )
 
             self.bot.logger.info(
-                f"subfaction_check loop - sent subfactions_changes out to {len(self.bot.interface_handler.region_announcements)} channels in {(datetime.now(tz=timezone.utc) - update_start).total_seconds():.2f} seconds"
+                f"subfaction_check loop - sent subfactions_changes out to {len(self.bot.interface_handler.subfactions_changes)} channels in {(datetime.now(tz=timezone.utc) - update_start).total_seconds():.2f} seconds"
             )
 
     @subfaction_check.before_loop
