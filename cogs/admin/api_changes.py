@@ -470,7 +470,7 @@ class APIChangesCog(Cog):
                         self.bot.logger.info(
                             f"api_changes | New Planet Region: {planet.index} {planet.name} - {index} {region.name}"
                         )
-                        total_changes.append(FieldWrapper(f"Region added on planet #{planet.id} {planet.name} {planet.faction.emoji}{planet.exclamations}", f"-# **++{curr_region_name}**"))
+                        total_changes.append(FieldWrapper(f"Region added on planet #{planet.index} {planet.name} {planet.faction.emoji}{planet.exclamations}", f"-# **++{curr_region_name}**"))
 
             # Planet name changes
             if planet.name != previous_planet.name:
