@@ -441,7 +441,7 @@ class APIChangesCog(Cog):
                 self.bot.logger.info(
                     f"api_changes | Changed Planet Sector: {planet.index} {planet.name} - {previous_planet.sector} -> {planet.sector}"
                 )
-                total_changes.append(FieldWrapper(f"Sector has changed on planet #{planet.id} {planet.name} {planet.faction.emoji}{planet.exclamations}", f"-# **{previous_planet.sector}** {Emojis.Stratagems.right} **{planet.sector}**"))
+                total_changes.append(FieldWrapper(f"Sector has changed on planet #{planet.index} {planet.name} {planet.faction.emoji}{planet.exclamations}", f"-# **{previous_planet.sector}** {Emojis.Stratagems.right} **{planet.sector}**"))
 
             # Planet region presence changes
             if planet.regions != previous_planet.regions:
@@ -457,7 +457,7 @@ class APIChangesCog(Cog):
                         self.bot.logger.info(
                             f"api_changes | Removed Planet Region: {planet.index} {planet.name} - {index} {region.name}"
                         )
-                        total_changes.append(FieldWrapper(f"Region removed on planet #{planet.id} {planet.name} {planet.faction.emoji}{planet.exclamations}", f"-# ~~{curr_region_name}~~"))
+                        total_changes.append(FieldWrapper(f"Region removed on planet #{planet.index} {planet.name} {planet.faction.emoji}{planet.exclamations}", f"-# ~~{curr_region_name}~~"))
                 for index, region in planet.regions.items():
                     curr_region = planet.regions.get(index)
                     curr_region_name = (
@@ -477,28 +477,28 @@ class APIChangesCog(Cog):
                 self.bot.logger.info(
                     f"api_changes | Changed Planet Name: {planet.index} {planet.name} - {previous_planet.name} -> {planet.name}"
                 )
-                total_changes.append(FieldWrapper(f"Name has changed on planet #{planet.id} {planet.name} {planet.faction.emoji}{planet.exclamations}", f"-# **{previous_planet.name}** {Emojis.Stratagems.right} **{planet.name}**"))
+                total_changes.append(FieldWrapper(f"Name has changed on planet #{planet.index} {planet.name} {planet.faction.emoji}{planet.exclamations}", f"-# **{previous_planet.name}** {Emojis.Stratagems.right} **{planet.name}**"))
 
             # Planet alt name changes
             if planet.alt_name != previous_planet.alt_name:
                 self.bot.logger.info(
                     f"api_changes | Changed Planet Alt Name: {planet.index} {planet.name} - {previous_planet.alt_name} -> {planet.alt_name}"
                 )
-                total_changes.append(FieldWrapper(f"Alternative name has changed on planet #{planet.id} {planet.name} {planet.faction.emoji}{planet.exclamations}", f"-# **{previous_planet.alt_name}** {Emojis.Stratagems.right} **{planet.alt_name}**"))
+                total_changes.append(FieldWrapper(f"Alternative name has changed on planet #{planet.index} {planet.name} {planet.faction.emoji}{planet.exclamations}", f"-# **{previous_planet.alt_name}** {Emojis.Stratagems.right} **{planet.alt_name}**"))
 
             # Planet biome changes
             if planet.biome != previous_planet.biome:
                 self.bot.logger.info(
                     f"api_changes | Changed Planet Biome: {planet.index} {planet.name} - {previous_planet.biome} -> {planet.biome}"
                 )
-                total_changes.append(FieldWrapper(f"Biome has changed on planet #{planet.id} {planet.name} {planet.faction.emoji}{planet.exclamations}", f"-# **{previous_planet.biome}** {Emojis.Stratagems.right} **{planet.biome}**"))
+                total_changes.append(FieldWrapper(f"Biome has changed on planet #{planet.index} {planet.name} {planet.faction.emoji}{planet.exclamations}", f"-# **{previous_planet.biome}** {Emojis.Stratagems.right} **{planet.biome}**"))
 
             # Planet alt biome changes
             if planet.alt_biome != previous_planet.alt_biome:
                 self.bot.logger.info(
                     f"api_changes | Changed Planet Alt Biome: {planet.index} {planet.name} - {previous_planet.alt_biome} -> {planet.alt_biome}"
                 )
-                total_changes.append(FieldWrapper(f"Alternative biome has changed on planet #{planet.id} {planet.name} {planet.faction.emoji}{planet.exclamations}", f"-# **{previous_planet.alt_biome}** {Emojis.Stratagems.right} **{planet.alt_biome}**"))
+                total_changes.append(FieldWrapper(f"Alternative biome has changed on planet #{planet.index} {planet.name} {planet.faction.emoji}{planet.exclamations}", f"-# **{previous_planet.alt_biome}** {Emojis.Stratagems.right} **{planet.alt_biome}**"))
 
             # Region changes
             for id, region in planet.regions.items():
