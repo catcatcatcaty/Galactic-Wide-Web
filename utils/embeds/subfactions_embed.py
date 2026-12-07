@@ -20,10 +20,12 @@ class subfactions_embed(Embed, EmbedReprMixin):
                 reverse=True,
         ):
             for planet in planets_with_sf:
-                text_display += f"\n- {planet.faction.emoji} {planet.name}"
-                text_display += f"\n-# {planet.stats.player_count:,} Heroes"
                 if len(planets_with_sf) < 8:
                     text_display += f"\n- {planet.faction.emoji} [**{planet.name}**](<https://helldivers.wiki.gg/wiki/Special:Search?search={planet.name.replace(' ', '_')}>)"
+                    text_display += f"\n-# {planet.stats.player_count:,} Heroes"
+                else:
+                    text_display += f"\n- {planet.faction.emoji} {planet.name}"
+                    text_display += f"\n-# {planet.stats.player_count:,} Heroes"
                 colour = subfaction.faction.colour
         else:
             text_display += f"- None"
