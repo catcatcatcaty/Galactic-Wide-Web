@@ -5,6 +5,7 @@ from utils.api_wrapper.models import Planet, DSS
 from utils.dataclasses import DSSChangesJson, Subfaction, PlanetFeature, DSSImages
 from utils.emojis import Emojis
 from utils.functions import short_format
+from utils.functions.search_planet_name import search_planet_name_lang
 from utils.mixins import EmbedReprMixin
 
 STATUSES = {0: "inactive", 1: "preparing", 2: "active", 3: "on_cooldown"}
@@ -80,12 +81,8 @@ class dss_changes_embed(Embed, EmbedReprMixin):
     @update_containers
     def dss_moved(self, before_planet: Planet, after_planet: Planet):
         text_display = self.json.container["has_moved"].format(
-            planet_name1=before_planet.names.get(
-                self.json.lang_code_long, before_planet.name
-            ),
-            planet_name2=after_planet.names.get(
-                self.json.lang_code_long, after_planet.name
-            ),
+            planet_name1=search_planet_name_lang(before_planet.names.get(self.json.lang_code_long, before_planet.name), before_planet.name),
+            planet_name2=search_planet_name_lang(after_planet.names.get(self.json.lang_code_long, after_planet.name), after_planet.name),
             emojis=after_planet.exclamations,
             )
         text_display = self._add_features(

@@ -4,6 +4,7 @@ from utils.api_wrapper.models import Planet
 from utils.dataclasses import Subfaction
 from utils.dataclasses.SubfactionsChangeJson import SubfactionsChangesJson
 from utils.emojis import Emojis
+from utils.functions.search_planet_name import search_planet_name_lang
 from utils.mixins import EmbedReprMixin
 
 
@@ -25,9 +26,11 @@ class subfactions_changes_embed(Embed, EmbedReprMixin):
         removed_planets_text = ""
         if removed_planets:
             for planet in removed_planets:
-                removed_planets_text += f"\n{self.json.container['removed_on']} {planets.get(planet).name} {planets.get(planet).faction.emoji}!"
+                p = planets.get(planet)
+                removed_planets_text += f"\n{self.json.container['removed_on']} {search_planet_name_lang(p.names.get(self.json.lang_code_long, p.name), p.name)} {p.faction.emoji}!"
             self.add_field(f"{subfaction.eng_name} {subfaction.emoji}", f"{removed_planets_text}")
         if added_planets:
             for planet in added_planets:
-                added_planets_text += f"\n{self.json.container['added_on']} {planets.get(planet).name} {planets.get(planet).faction.emoji}!"
+                p = planets.get(planet)
+                added_planets_text += f"\n{self.json.container['added_on']} {search_planet_name_lang(p.names.get(self.json.lang_code_long, p.name), p.name)} {p.faction.emoji}!"
             self.add_field(f"{subfaction.eng_name} {subfaction.emoji}", f"{added_planets_text}")

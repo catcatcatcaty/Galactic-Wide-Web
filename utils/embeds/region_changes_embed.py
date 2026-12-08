@@ -4,6 +4,7 @@ from data.lists import VICTORY_ICONS, CUSTOM_COLOURS, ATTACK_EMBED_ICONS
 from utils.api_wrapper.models import Planet
 from utils.dataclasses import RegionChangesJson, Subfaction, PlanetFeature
 from utils.emojis import Emojis
+from utils.functions.search_planet_name import search_planet_name_lang
 from utils.mixins import EmbedReprMixin
 
 
@@ -21,7 +22,6 @@ class region_changes_embed(Embed, EmbedReprMixin):
 
         self.victories = ""
         self.new_regions = ""
-        self.planet_buttons: dict[str, str] = {}
         self.container_colours = [
             {"list": self.victories, "colour": Colour.brand_green()},
             {
@@ -56,9 +56,6 @@ class region_changes_embed(Embed, EmbedReprMixin):
             self.add_field(f"{self.container_json.container['victories']} {Emojis.Icons.victory}", self.victories, inline=False)
         if self.new_regions != "":
             self.add_field(f"{self.container_json.container['new_regions']} {Emojis.Icons.new_icon}", self.new_regions, inline=False)
-        if self.planet_buttons:
-            for planet_info in self.planet_buttons.keys():
-                self.add_field(f"{planet_info}:", f"{self.planet_buttons[planet_info]}", inline=False)
         self.set_thumbnail(self.thumbnailurl)
 
     def update_containers(func):
@@ -74,9 +71,7 @@ class region_changes_embed(Embed, EmbedReprMixin):
                 region_name=region.names.get(
                     self.container_json.lang_code_long, region.name
                 ),
-                planet_name=region.planet.names.get(
-                    self.container_json.lang_code_long, region.planet.name
-                ),
+                planet_name=search_planet_name_lang(region.planet.names.get(self.container_json.lang_code_long, region.planet.name), region.planet.name),
                 faction_name=self.container_json.factions[
                     (
                         f"{region.planet.faction.full_name}_plural"
@@ -104,13 +99,6 @@ class region_changes_embed(Embed, EmbedReprMixin):
         self.victories += "\n"
         self.victories += text_display
 
-        if region.planet.names.get(
-            self.container_json.lang_code_long, region.planet.name
-        ) not in [self.planet_buttons.keys()]:
-            self.planet_buttons.update({region.planet.names.get(self.container_json.lang_code_long, region.planet.name):
-                f"[**{region.planet.name}**](<https://helldiverscompanion.com/#hellpad/planets/{region.planet.index}>)"})
-
-
     @update_containers
     def add_new_region(self, region: Planet.Region):
         text_display = self.container_json.container["new_region"].format(
@@ -118,9 +106,7 @@ class region_changes_embed(Embed, EmbedReprMixin):
             region_name=region.names.get(
                 self.container_json.lang_code_long, region.name
             ),
-            planet_name=region.planet.names.get(
-                self.container_json.lang_code_long, region.planet.name
-                ),
+            planet_name=search_planet_name_lang(region.planet.names.get(self.container_json.lang_code_long, region.planet.name), region.planet.name),
         )
         text_display += self.container_json.container["resistance"].format(
             regen=f"{region.regen_perc_per_hour:.2%}"
@@ -148,9 +134,3 @@ class region_changes_embed(Embed, EmbedReprMixin):
 
         self.new_regions += "\n"
         self.new_regions += text_display
-
-        if region.planet.names.get(
-            self.container_json.lang_code_long, region.planet.name
-        ) not in [self.planet_buttons.keys()]:
-            self.planet_buttons.update({region.planet.names.get(self.container_json.lang_code_long, region.planet.name):
-                f"[**{region.planet.name}**](<https://helldiverscompanion.com/#hellpad/planets/{region.planet.index}>)"})

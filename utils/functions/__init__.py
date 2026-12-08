@@ -1,3 +1,4 @@
+from . import search_planet_name
 from .compare_translations import compare_translations
 from .dict_empty import dict_empty
 from .arrowhead_format import arrowhead_format
@@ -16,4 +17,5 @@ __all__ = [
     "ordinal",
     "short_format",
     "split_long_string",
+    "search_planet_name",
 ]

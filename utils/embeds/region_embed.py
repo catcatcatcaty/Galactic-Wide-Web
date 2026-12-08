@@ -4,6 +4,7 @@ from disnake import Embed, Colour
 
 from utils.api_wrapper.models import Planet
 from utils.dataclasses import Factions
+from utils.functions.search_planet_name import search_planet_name_lang
 from utils.mixins import EmbedReprMixin
 
 
@@ -23,7 +24,7 @@ class RegionEmbed(Embed, EmbedReprMixin):
                     ),
         ))
         self.add_field(
-            f"{planet.faction.emoji} [**{planet.names.get(lang_code, planet.name)}**](<https://helldivers.wiki.gg/wiki/Special:Search?search={planet.name.replace(' ', '_')}>) {planet.exclamations}", "Regions:"
+            f"{planet.faction.emoji} {search_planet_name_lang(planet.names.get(lang_code, planet.name), planet.name)} {planet.exclamations}", "Regions:"
         , inline=False)
         now_seconds = int(datetime.now(tz=timezone.utc).timestamp())
         regions = {}

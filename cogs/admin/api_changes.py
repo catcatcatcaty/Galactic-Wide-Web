@@ -9,6 +9,8 @@ from utils.api_wrapper.models import GalacticWarEffect
 from utils.bot import GalacticWideWebBot
 from utils.dataclasses import PlanetFeatures, Subfactions
 from utils.emojis import Emojis
+from utils.functions.search_planet_name import search_planet_name
+
 
 class FieldWrapper:
     title: str
@@ -322,7 +324,7 @@ class APIChangesCog(Cog):
             self.bot.logger.info(
                 f"api_changes | New Planet: #{planet.index} {planet.name}"
             )
-            total_changes.append(FieldWrapper(f"**NEW PLANET** {Emojis.Decoration.alert_icon}", f"Planet #{planet.index} {planet.name} {planet.faction.emoji}{planet.exclamations}"))
+            total_changes.append(FieldWrapper(f"**NEW PLANET** {Emojis.Decoration.alert_icon}", f"Planet #{planet.index} {search_planet_name(planet.name)} {planet.faction.emoji}{planet.exclamations}"))
 
         # Removed planets
         for planet_index in removed_planets:
@@ -330,7 +332,7 @@ class APIChangesCog(Cog):
             self.bot.logger.info(
                 f"api_changes | Removed Planet: #{planet.index} {planet.name}"
             )
-            total_changes.append(FieldWrapper(f"**REMOVED PLANET** {Emojis.Decoration.alert_icon}", f"Planet #{planet.index} {planet.name} {planet.faction.emoji}{planet.exclamations}"))
+            total_changes.append(FieldWrapper(f"**REMOVED PLANET** {Emojis.Decoration.alert_icon}", f"Planet #{planet.index} {search_planet_name(planet.name)} {planet.faction.emoji}{planet.exclamations}"))
 
         # Planet changes
         for planet_id in common_planets:
@@ -342,7 +344,7 @@ class APIChangesCog(Cog):
                 self.bot.logger.info(
                     f"api_changes | Changed Planet Position: {planet.index} {planet.name} - {previous_planet.position} -> {planet.position}"
                 )
-                total_changes.append(FieldWrapper(f"Map location change on planet #{planet.index} {planet.name} {planet.faction.emoji}{planet.exclamations}",
+                total_changes.append(FieldWrapper(f"Map location change on planet #{planet.index} {search_planet_name(planet.name)} {planet.faction.emoji}{planet.exclamations}",
                     f"-# **{previous_planet.position['x']}, {previous_planet.position['y']}**"
                           f"\n{Emojis.Stratagems.down}"
                           f"\n-# **{planet.position['x']}, {planet.position['y']}**"
@@ -362,7 +364,7 @@ class APIChangesCog(Cog):
                         self.bot.logger.info(
                             f"api_changes | Removed Planet Waypoint: {planet.index} {planet.name} - {waypoint}"
                         )
-                        total_changes.append(FieldWrapper(f"Waypoint removed on planet #{planet.index} {planet.name} {planet.faction.emoji}{planet.exclamations}", f"-# ~~{way_planet_name}~~"))
+                        total_changes.append(FieldWrapper(f"Waypoint removed on planet #{planet.index} {search_planet_name(planet.name)} {planet.faction.emoji}{planet.exclamations}", f"-# ~~{way_planet_name}~~"))
                 for waypoint in planet.waypoints:
                     way_planet = current_data.planets.get(waypoint)
                     way_planet_name = (
@@ -375,14 +377,14 @@ class APIChangesCog(Cog):
                         self.bot.logger.info(
                             f"api_changes | New Planet Waypoint: {planet.index} {planet.name} - {waypoint}"
                         )
-                        total_changes.append(FieldWrapper(f"Waypoint added on planet #{planet.index} {planet.name} {planet.faction.emoji}{planet.exclamations}", f"-# **++{way_planet_name}**"))
+                        total_changes.append(FieldWrapper(f"Waypoint added on planet #{planet.index} {search_planet_name(planet.name)} {planet.faction.emoji}{planet.exclamations}", f"-# **++{way_planet_name}**"))
 
             # Planet max health changes
             if planet.max_health != previous_planet.max_health:
                 self.bot.logger.info(
                     f"api_changes | Changed Planet Max Health: {planet.index} {planet.name} - {previous_planet.max_health} -> {planet.max_health}"
                 )
-                total_changes.append(FieldWrapper(f"Max health changed on planet #{planet.index} {planet.name} {planet.faction.emoji}{planet.exclamations}",
+                total_changes.append(FieldWrapper(f"Max health changed on planet #{planet.index} {search_planet_name(planet.name)} {planet.faction.emoji}{planet.exclamations}",
                     f"-# **{previous_planet.max_health:,}** {Emojis.Stratagems.right} **{planet.max_health:,}**"
                           f"\n-# ({(planet.max_health - previous_planet.max_health):+,})"))
 
@@ -391,14 +393,14 @@ class APIChangesCog(Cog):
                 self.bot.logger.info(
                     f"api_changes | Changed Planet Faction: {planet.index} {planet.name} - {previous_planet.faction.full_name} -> {planet.faction.full_name}"
                 )
-                total_changes.append(FieldWrapper(f"Owner has changed on planet #{planet.index} {planet.name} {planet.faction.emoji}{planet.exclamations}", f"{previous_planet.faction.emoji} {Emojis.Stratagems.right} {planet.faction.emoji}"))
+                total_changes.append(FieldWrapper(f"Owner has changed on planet #{planet.index} {search_planet_name(planet.name)} {planet.faction.emoji}{planet.exclamations}", f"{previous_planet.faction.emoji} {Emojis.Stratagems.right} {planet.faction.emoji}"))
 
             # Planet regen changes
             if planet.regen_perc_per_hour != previous_planet.regen_perc_per_hour:
                 self.bot.logger.info(
                     f"api_changes | Changed Planet Regen: {planet.index} {planet.name} - {previous_planet.regen_perc_per_hour:.2%} -> {planet.regen_perc_per_hour:.2%}"
                 )
-                total_changes.append(FieldWrapper(f"Regen has changed on planet #{planet.index} {planet.name} {planet.faction.emoji}{planet.exclamations}",
+                total_changes.append(FieldWrapper(f"Regen has changed on planet #{planet.index} {search_planet_name(planet.name)} {planet.faction.emoji}{planet.exclamations}",
                 f"-# **{previous_planet.regen_perc_per_hour:+.2%}**/hr {Emojis.Stratagems.right} **{planet.regen_perc_per_hour:+.2%}**/hr"
                       f"\n-# ({planet.regen_perc_per_hour - previous_planet.regen_perc_per_hour:+.2%})"))
 
@@ -407,12 +409,12 @@ class APIChangesCog(Cog):
                 self.bot.logger.info(
                     f"api_changes | Changed Planet DSS Presence: {planet.index} {planet.name} - {previous_planet.dss_in_orbit} -> {planet.dss_in_orbit}"
                 )
-                total_changes.append(FieldWrapper(f"DSS presence has changed on planet #{planet.index} {planet.name} {planet.faction.emoji}{planet.exclamations}", "DSS is **now in orbit** ✅"))
+                total_changes.append(FieldWrapper(f"DSS presence has changed on planet #{planet.index} {search_planet_name(planet.name)} {planet.faction.emoji}{planet.exclamations}", "DSS is **now in orbit** ✅"))
             elif previous_planet.dss_in_orbit and not planet.dss_in_orbit:
                 self.bot.logger.info(
                     f"api_changes | Changed Planet DSS Presence: {planet.index} {planet.name} - {previous_planet.dss_in_orbit} -> {planet.dss_in_orbit}"
                 )
-                total_changes.append(FieldWrapper(f"DSS presence has changed on planet#{planet.index} {planet.name} {planet.faction.emoji}{planet.exclamations}", "DSS is **no longer in orbit** ❌"))
+                total_changes.append(FieldWrapper(f"DSS presence has changed on planet#{planet.index} {search_planet_name(planet.name)} {planet.faction.emoji}{planet.exclamations}", "DSS is **no longer in orbit** ❌"))
 
             # Planet effects
             new_effects = planet.effect_ids - previous_planet.effect_ids
@@ -425,7 +427,7 @@ class APIChangesCog(Cog):
                         f"api_changes | New Planet Effect: {planet.index} {planet.name} - {effect_id}"
                     )
                     new_effect = current_data.war_effects[effect_id]
-                    total_changes.append(FieldWrapper(f"Effect __added__ ✅ to planet #{planet.index} {planet.name} {planet.faction.emoji}{planet.exclamations}", f"{gwe_api_change_format(new_effect)}"))
+                    total_changes.append(FieldWrapper(f"Effect __added__ ✅ to planet #{planet.index} {search_planet_name(planet.name)} {planet.faction.emoji}{planet.exclamations}", f"{gwe_api_change_format(new_effect)}"))
 
             # Removed planet effects
             if removed_effects != set():
@@ -434,14 +436,14 @@ class APIChangesCog(Cog):
                         f"api_changes | Removed Planet Effect: {planet.index} {planet.name} - {effect_id}"
                     )
                     previous_effect = previous_data.war_effects[effect_id]
-                    total_changes.append(FieldWrapper(f"Effect __removed__ ❌ from planet #{planet.index} {planet.name} {planet.faction.emoji}{planet.exclamations}", f"{gwe_api_change_format(previous_effect)}"))
+                    total_changes.append(FieldWrapper(f"Effect __removed__ ❌ from planet #{planet.index} {search_planet_name(planet.name)} {planet.faction.emoji}{planet.exclamations}", f"{gwe_api_change_format(previous_effect)}"))
 
             # Planet sector changes
             if planet.sector != previous_planet.sector:
                 self.bot.logger.info(
                     f"api_changes | Changed Planet Sector: {planet.index} {planet.name} - {previous_planet.sector} -> {planet.sector}"
                 )
-                total_changes.append(FieldWrapper(f"Sector has changed on planet #{planet.index} {planet.name} {planet.faction.emoji}{planet.exclamations}", f"-# **{previous_planet.sector}** {Emojis.Stratagems.right} **{planet.sector}**"))
+                total_changes.append(FieldWrapper(f"Sector has changed on planet #{planet.index} {search_planet_name(planet.name)} {planet.faction.emoji}{planet.exclamations}", f"-# **{previous_planet.sector}** {Emojis.Stratagems.right} **{planet.sector}**"))
 
             # Planet region presence changes
             if planet.regions != previous_planet.regions:
@@ -457,7 +459,7 @@ class APIChangesCog(Cog):
                         self.bot.logger.info(
                             f"api_changes | Removed Planet Region: {planet.index} {planet.name} - {index} {region.name}"
                         )
-                        total_changes.append(FieldWrapper(f"Region removed on planet #{planet.index} {planet.name} {planet.faction.emoji}{planet.exclamations}", f"-# ~~{curr_region_name}~~"))
+                        total_changes.append(FieldWrapper(f"Region removed on planet #{planet.index} {search_planet_name(planet.name)} {planet.faction.emoji}{planet.exclamations}", f"-# ~~{curr_region_name}~~"))
                 for index, region in planet.regions.items():
                     curr_region = planet.regions.get(index)
                     curr_region_name = (
@@ -470,35 +472,35 @@ class APIChangesCog(Cog):
                         self.bot.logger.info(
                             f"api_changes | New Planet Region: {planet.index} {planet.name} - {index} {region.name}"
                         )
-                        total_changes.append(FieldWrapper(f"Region added on planet #{planet.index} {planet.name} {planet.faction.emoji}{planet.exclamations}", f"-# **++{curr_region_name}**"))
+                        total_changes.append(FieldWrapper(f"Region added on planet #{planet.index} {search_planet_name(planet.name)} {planet.faction.emoji}{planet.exclamations}", f"-# **++{curr_region_name}**"))
 
             # Planet name changes
             if planet.name != previous_planet.name:
                 self.bot.logger.info(
                     f"api_changes | Changed Planet Name: {planet.index} {planet.name} - {previous_planet.name} -> {planet.name}"
                 )
-                total_changes.append(FieldWrapper(f"Name has changed on planet #{planet.index} {planet.name} {planet.faction.emoji}{planet.exclamations}", f"-# **{previous_planet.name}** {Emojis.Stratagems.right} **{planet.name}**"))
+                total_changes.append(FieldWrapper(f"Name has changed on planet #{planet.index} {search_planet_name(planet.name)} {planet.faction.emoji}{planet.exclamations}", f"-# **{previous_planet.name}** {Emojis.Stratagems.right} **{planet.name}**"))
 
             # Planet alt name changes
             if planet.alt_name != previous_planet.alt_name:
                 self.bot.logger.info(
                     f"api_changes | Changed Planet Alt Name: {planet.index} {planet.name} - {previous_planet.alt_name} -> {planet.alt_name}"
                 )
-                total_changes.append(FieldWrapper(f"Alternative name has changed on planet #{planet.index} {planet.name} {planet.faction.emoji}{planet.exclamations}", f"-# **{previous_planet.alt_name}** {Emojis.Stratagems.right} **{planet.alt_name}**"))
+                total_changes.append(FieldWrapper(f"Alternative name has changed on planet #{planet.index} {search_planet_name(planet.name)} {planet.faction.emoji}{planet.exclamations}", f"-# **{previous_planet.alt_name}** {Emojis.Stratagems.right} **{planet.alt_name}**"))
 
             # Planet biome changes
             if planet.biome != previous_planet.biome:
                 self.bot.logger.info(
                     f"api_changes | Changed Planet Biome: {planet.index} {planet.name} - {previous_planet.biome} -> {planet.biome}"
                 )
-                total_changes.append(FieldWrapper(f"Biome has changed on planet #{planet.index} {planet.name} {planet.faction.emoji}{planet.exclamations}", f"-# **{previous_planet.biome}** {Emojis.Stratagems.right} **{planet.biome}**"))
+                total_changes.append(FieldWrapper(f"Biome has changed on planet #{planet.index} {search_planet_name(planet.name)} {planet.faction.emoji}{planet.exclamations}", f"-# **{previous_planet.biome}** {Emojis.Stratagems.right} **{planet.biome}**"))
 
             # Planet alt biome changes
             if planet.alt_biome != previous_planet.alt_biome:
                 self.bot.logger.info(
                     f"api_changes | Changed Planet Alt Biome: {planet.index} {planet.name} - {previous_planet.alt_biome} -> {planet.alt_biome}"
                 )
-                total_changes.append(FieldWrapper(f"Alternative biome has changed on planet #{planet.index} {planet.name} {planet.faction.emoji}{planet.exclamations}", f"-# **{previous_planet.alt_biome}** {Emojis.Stratagems.right} **{planet.alt_biome}**"))
+                total_changes.append(FieldWrapper(f"Alternative biome has changed on planet #{planet.index} {search_planet_name(planet.name)} {planet.faction.emoji}{planet.exclamations}", f"-# **{previous_planet.alt_biome}** {Emojis.Stratagems.right} **{planet.alt_biome}**"))
 
             # Region changes
             for id, region in planet.regions.items():
@@ -511,7 +513,7 @@ class APIChangesCog(Cog):
                     self.bot.logger.info(
                         f"api_changes | Changed Region Owner: {planet.name} Region #{region.index} {region.name} - {previous_region.owner.full_name} -> {region.owner.full_name}"
                     )
-                    total_changes.append(FieldWrapper(f"Planet #{planet.index} {planet.name} Region #{region.index} {region.name} {region.emoji} {region.owner.emoji} owner has changed", f"{previous_region.owner.emoji} {Emojis.Stratagems.right} {region.owner.emoji}"))
+                    total_changes.append(FieldWrapper(f"Planet #{planet.index} {search_planet_name(planet.name)} Region #{region.index} {region.name} {region.emoji} {region.owner.emoji} owner has changed", f"{previous_region.owner.emoji} {Emojis.Stratagems.right} {region.owner.emoji}"))
 
                 # Region type changes
                 if region.type != previous_region.type:
@@ -528,7 +530,7 @@ class APIChangesCog(Cog):
                     self.bot.logger.info(
                         f"api_changes | Changed Region Type: {planet.name} Region #{region.index} {region.name} - {prev_type} -> {curr_type}"
                     )
-                    total_changes.append(FieldWrapper(f"Planet #{planet.index} {planet.name} Region #{region.index} {region.name} {region.emoji} {region.owner.emoji} type has changed",
+                    total_changes.append(FieldWrapper(f"Planet #{planet.index} {search_planet_name(planet.name)}w Region #{region.index} {region.name} {region.emoji} {region.owner.emoji} type has changed",
                         f"{previous_region.emoji} **{prev_type}**"
                               f"\n{Emojis.Stratagems.down}"
                               f"\n{region.emoji} **{curr_type}**"))
@@ -538,7 +540,7 @@ class APIChangesCog(Cog):
                     self.bot.logger.info(
                         f"api_changes | Changed Region Regen: {planet.name} Region #{region.index} {region.name} - {previous_region.regen_perc_per_hour:.2%} -> {region.regen_perc_per_hour:.2%}"
                     )
-                    total_changes.append(FieldWrapper(f"Planet #{planet.index} {planet.name} Region #{region.index} {region.name} {region.emoji} {region.owner.emoji} regen has changed",
+                    total_changes.append(FieldWrapper(f"Planet #{planet.index} {search_planet_name(planet.name)} Region #{region.index} {region.name} {region.emoji} {region.owner.emoji} regen has changed",
                         f"**{previous_region.regen_perc_per_hour:.2%}** {Emojis.Stratagems.right} **{region.regen_perc_per_hour:.2%}**"
                               f"\n-# ({region.regen_perc_per_hour - previous_region.regen_perc_per_hour:+.2%})"))
 
@@ -547,7 +549,7 @@ class APIChangesCog(Cog):
                     self.bot.logger.info(
                         f"api_changes | Changed Region Availability: {planet.name} Region #{region.index} {region.name} - {previous_region.is_available} -> {region.is_available}"
                     )
-                    total_changes.append(FieldWrapper(f"Planet #{planet.index} {planet.name} Region #{region.index} {region.name} {region.emoji} {region.owner.emoji} availability has changed", "Is **now available** ✅" if region.is_available else "Is **no longer available** ❌"))
+                    total_changes.append(FieldWrapper(f"Planet #{planet.index} {search_planet_name(planet.name)} Region #{region.index} {region.name} {region.emoji} {region.owner.emoji} availability has changed", "Is **now available** ✅" if region.is_available else "Is **no longer available** ❌"))
 
                 # Region availability factor changes
                 factor_change = region.availability_factor - previous_region.availability_factor
@@ -555,7 +557,7 @@ class APIChangesCog(Cog):
                     self.bot.logger.info(
                         f"api_changes | Changed Region Availability Factor: {planet.name} Region #{region.index} {region.name} - {previous_region.availability_factor} -> {region.availability_factor}"
                     )
-                    total_changes.append(FieldWrapper(f"Planet #{planet.index} {planet.name} Region #{region.index} {region.name} {region.emoji} {region.owner.emoji} availability factor has changed",
+                    total_changes.append(FieldWrapper(f"Planet #{planet.index} {search_planet_name(planet.name)} Region #{region.index} {region.name} {region.emoji} {region.owner.emoji} availability factor has changed",
                         f"**{previous_region.availability_factor:.2%}** {Emojis.Stratagems.right} **{region.availability_factor:.2%}**"
                               f"\n-# ({region.availability_factor - previous_region.availability_factor:+.2%})"))
 
@@ -564,7 +566,7 @@ class APIChangesCog(Cog):
                     self.bot.logger.info(
                         f"api_changes | Changed Region Damage Mult: {planet.name} Region #{region.index} {region.name} - {previous_region.damage_multiplier} -> {region.damage_multiplier}"
                     )
-                    total_changes.append(FieldWrapper(f"Planet #{planet.index} {planet.name} Region #{region.index} {region.name} {region.emoji} {region.owner.emoji} Damage multiplier has changed",
+                    total_changes.append(FieldWrapper(f"Planet #{planet.index} {search_planet_name(planet.name)} Region #{region.index} {region.name} {region.emoji} {region.owner.emoji} Damage multiplier has changed",
                             f"**{previous_region.damage_multiplier:.2}x** {Emojis.Stratagems.right} **{region.damage_multiplier}x**"
                                   f"\n-# ({region.damage_multiplier - previous_region.damage_multiplier:+.2}x)"))
         # planets END

@@ -4,6 +4,7 @@ from data.lists import CUSTOM_COLOURS, VICTORY_ICONS, DEFENCE_EMBED_ICONS, ATTAC
 from utils.api_wrapper.models import GalacticWarEffect, Planet, Campaign
 from utils.dataclasses import CampaignChangesJson, PlanetFeatures, Subfaction, PlanetFeature
 from utils.emojis import Emojis
+from utils.functions.search_planet_name import search_planet_name_lang
 from utils.mixins import EmbedReprMixin
 
 
@@ -20,7 +21,6 @@ class campaign_changes_embed(Embed, EmbedReprMixin):
         self.victories = ""
         self.losses = ""
         self.new_campaigns = ""
-        self.planet_buttons: dict[str, str] = {}
         self.container_colours = [
             {"list": self.victories, "colour": Colour.brand_green()},
             {"list": self.losses, "colour": Colour.brand_red()},
@@ -61,13 +61,7 @@ class campaign_changes_embed(Embed, EmbedReprMixin):
         gambit_planet: Planet,
     ):
         if gambit_planet.regen_perc_per_hour < 0.03:
-            text_display += f"\n-# :chess_pawn: {self.json.container['gambit']}: **{gambit_planet.names.get(self.json.lang_code_long, gambit_planet.name)}**"
-            if gambit_planet.names.get(
-                    self.json.lang_code_long, gambit_planet.name
-            ) not in [self.planet_buttons.keys()]:
-                self.planet_buttons.update(
-                    {gambit_planet.names.get(self.json.lang_code_long, gambit_planet.name):
-                         f"[**{gambit_planet.name}**](<https://helldiverscompanion.com/#hellpad/planets/{gambit_planet.index}>)"})
+            text_display += f"\n-# :chess_pawn: {self.json.container['gambit']}: **{search_planet_name_lang(gambit_planet.names.get(self.json.lang_code_long, gambit_planet.name), gambit_planet.name)}**"
         return text_display
 
     def _update_containers(self):
@@ -88,9 +82,6 @@ class campaign_changes_embed(Embed, EmbedReprMixin):
             self.add_field(f"{self.json.container['losses']} {Emojis.Decoration.alert_icon}\n", self.losses, inline=False)
         if self.new_campaigns != "":
             self.add_field(f"{self.json.container['new_campaigns']} {Emojis.Icons.new_icon}\n", self.new_campaigns, inline=False)
-        if self.planet_buttons:
-            for planet_info in self.planet_buttons.keys():
-                self.add_field(self.planet_buttons[planet_info], "-", inline=False)
         self.set_thumbnail(url=self.thumbnailurl)
 
 
@@ -104,7 +95,7 @@ class campaign_changes_embed(Embed, EmbedReprMixin):
     @update_containers
     def add_liberation_victory(self, planet: Planet, taken_from: str):
         text_display = self.json.container["liberated"].format(
-            planet_name=planet.names.get(self.json.lang_code_long, planet.name),
+            planet_name=search_planet_name_lang(planet.names.get(self.json.lang_code_long, planet.name), planet.name),
             faction_name=self.json.factions[f"{taken_from}_plural"],
         )
         self.thumbnailurl = VICTORY_ICONS.get(taken_from.lower(), VICTORY_ICONS["default"])
@@ -119,18 +110,12 @@ class campaign_changes_embed(Embed, EmbedReprMixin):
         self.victories += "\n"
         self.victories += text_display
 
-        if planet.names.get(
-            self.json.lang_code_long, planet.name
-        ) not in [self.planet_buttons.keys()]:
-            self.planet_buttons.update({planet.names.get(self.json.lang_code_long, planet.name):
-                f"[**{planet.name}**](<https://helldiverscompanion.com/#hellpad/planets/{planet.index}>)"})
-
     @update_containers
     def add_defence_victory(
         self, planet: Planet, defended_against: str, hours_remaining: int
     ):
         text_display = self.json.container["defended"].format(
-            planet_name=planet.names.get(self.json.lang_code_long, planet.name),
+            planet_name=search_planet_name_lang(planet.names.get(self.json.lang_code_long, planet.name), planet.name),
             faction_name=self.json.factions[f"{defended_against}_plural"],
         )
         self.thumbnailurl = VICTORY_ICONS.get(defended_against.lower(), VICTORY_ICONS["default"])
@@ -151,19 +136,11 @@ class campaign_changes_embed(Embed, EmbedReprMixin):
         self.victories += "\n"
         self.victories += text_display
 
-        if planet.names.get(
-            self.json.lang_code_long, planet.name
-        ) not in [self.planet_buttons.keys()]:
-            self.planet_buttons.update({planet.names.get(self.json.lang_code_long, planet.name):
-                f"[**{planet.name}**](<https://helldiverscompanion.com/#hellpad/planets/{planet.index}>)"})
-
     @update_containers
     def add_new_campaign(self, campaign: Campaign, gambit_planets: dict[int, Planet]):
         if campaign.planet.event:
             text_display = self.json.container["defend"].format(
-                planet_name=campaign.planet.names.get(
-                    self.json.lang_code_long, campaign.planet.name
-                ),
+                planet_name=search_planet_name_lang(campaign.planet.names.get(self.json.lang_code_long, campaign.planet.name), campaign.planet.name),
                 emojis=campaign.planet.exclamations,
             )
             text_display += self.json.container["invasion_level"].format(
@@ -202,17 +179,9 @@ class campaign_changes_embed(Embed, EmbedReprMixin):
             # last step
             self.new_campaigns += "\n"
             self.new_campaigns += text_display
-
-            if campaign.planet.names.get(
-                    self.json.lang_code_long, campaign.planet.name
-            ) not in [self.planet_buttons.keys()]:
-                self.planet_buttons.update({campaign.planet.names.get(self.json.lang_code_long, campaign.planet.name):
-                    f"[**{campaign.planet.name}**](<https://helldiverscompanion.com/#hellpad/planets/{campaign.planet.index}>)"})
         else:
             text_display = self.json.container["liberate"].format(
-                planet_name=campaign.planet.names.get(
-                    self.json.lang_code_long, campaign.planet.name
-                ),
+                planet_name=search_planet_name_lang(campaign.planet.names.get(self.json.lang_code_long, campaign.planet.name), campaign.planet.name),
                 emojis=campaign.faction.emoji + campaign.planet.exclamations,
                 )
             text_display += self.json.container["resistance"].format(
@@ -239,20 +208,12 @@ class campaign_changes_embed(Embed, EmbedReprMixin):
             self.new_campaigns += "\n"
             self.new_campaigns += text_display
 
-            if campaign.planet.names.get(
-                    self.json.lang_code_long, campaign.planet.name
-            ) not in [self.planet_buttons.keys()]:
-                self.planet_buttons.update({campaign.planet.names.get(self.json.lang_code_long, campaign.planet.name):
-                    f"[**{campaign.planet.name}**](<https://helldiverscompanion.com/#hellpad/planets/{campaign.planet.index}>)"})
-
     @update_containers
     def new_urgent_liberation(
         self, campaign: Campaign, gambit_planets: dict[int, Planet]
     ):
         text_display = self.json.container["urgently_liberate"].format(
-            planet_name=campaign.planet.names.get(
-                self.json.lang_code_long, campaign.planet.name
-            ),
+            planet_name=search_planet_name_lang(campaign.planet.names.get(self.json.lang_code_long, campaign.planet.name), campaign.planet.name),
             emojis=campaign.planet.exclamations,
         )
         text_display += self.json.container["urgency_level"].format(
@@ -290,16 +251,10 @@ class campaign_changes_embed(Embed, EmbedReprMixin):
         self.new_campaigns += "\n"
         self.new_campaigns += text_display
 
-        if campaign.planet.names.get(
-                self.json.lang_code_long, campaign.planet.name
-        ) not in [self.planet_buttons.keys()]:
-            self.planet_buttons.update({campaign.planet.names.get(self.json.lang_code_long, campaign.planet.name):
-                f"[**{campaign.planet.name}**](<https://helldiverscompanion.com/#hellpad/planets/{campaign.planet.index}>)"})
-
     @update_containers
     def add_planet_lost(self, planet: Planet):
         text_display = self.json.container["planet_lost"].format(
-            planet_name=planet.names.get(self.json.lang_code_long, planet.name),
+            planet_name=search_planet_name_lang(planet.names.get(self.json.lang_code_long, planet.name), planet.name),
             emojis=planet.exclamations,
             faction_name=self.json.factions[
                 f"{planet.faction.full_name}_plural"
@@ -316,9 +271,3 @@ class campaign_changes_embed(Embed, EmbedReprMixin):
         ))
         self.losses += "\n"
         self.losses += text_display
-
-        if planet.names.get(
-                self.json.lang_code_long, planet.name
-        ) not in [self.planet_buttons.keys()]:
-            self.planet_buttons.update({planet.names.get(self.json.lang_code_long, planet.name):
-                f"[**{planet.name}**](<https://helldiverscompanion.com/#hellpad/planets/{planet.index}>)"})
