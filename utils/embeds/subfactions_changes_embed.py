@@ -27,10 +27,10 @@ class subfactions_changes_embed(Embed, EmbedReprMixin):
         if removed_planets:
             for planet in removed_planets:
                 p = planets.get(planet)
-                removed_planets_text += f"\n{self.json.container['removed_on']} {search_planet_name_lang(p.names.get(self.json.lang_code_long, p.name), p.name)} {p.faction.emoji}!"
+                removed_planets_text += f"\n{self.json.container['removed_on']} **{search_planet_name_lang(p.names.get(self.json.lang_code_long, p.name), p.name)}** {p.faction.emoji}!"
             self.add_field(f"{subfaction.eng_name} {subfaction.emoji}", f"{removed_planets_text}")
         if added_planets:
             for planet in added_planets:
                 p = planets.get(planet)
-                added_planets_text += f"\n{self.json.container['added_on']} {search_planet_name_lang(p.names.get(self.json.lang_code_long, p.name), p.name)} {p.faction.emoji}!"
+                added_planets_text += f"\n{self.json.container['added_on']} **{search_planet_name_lang(p.names.get(self.json.lang_code_long, p.name), p.name)} {p.faction.emoji}**!"
             self.add_field(f"{subfaction.eng_name} {subfaction.emoji}", f"{added_planets_text}")

@@ -22,10 +22,10 @@ class subfactions_embed(Embed, EmbedReprMixin):
         ):
             for planet in planets_with_sf:
                 if len(planets_with_sf) < 8:
-                    text_display += f"\n- {planet.faction.emoji} {search_planet_name(planet.name)}"
+                    text_display += f"\n- {planet.faction.emoji} **{search_planet_name(planet.name)}**"
                     text_display += f"\n-# {planet.stats.player_count:,} Heroes"
                 else:
-                    text_display += f"\n- {planet.faction.emoji} {planet.name}"
+                    text_display += f"\n- {planet.faction.emoji} **{planet.name}**"
                     text_display += f"\n-# {planet.stats.player_count:,} Heroes"
                 colour = subfaction.faction.colour
         else:
