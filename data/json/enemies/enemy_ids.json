@@ -35,6 +35,10 @@
         "name": "Automaton Mortar Emplacement",
         "plural": "Automaton Mortar Emplacements"
     },
+    "2432178480": {
+        "name": "Autonomous Strafer",
+        "plural": "Autonomous Strafers"
+    },
     "1289920842": {
         "name": "Ballistic Missile",
         "plural": "Cannon Turrets"
@@ -62,6 +66,10 @@
     "839087686": {
         "name": "Bile Titan",
         "plural": "Bile Titans"
+    },
+    "3178831684": {
+        "name": "Botnet Squadron",
+        "plural": "Botnet Squadrons"
     },
     "1974334302": {
         "name": "Brawler",
@@ -175,6 +183,11 @@
         "name": "Cyborgs",
         "plural": "Cyborgs"
     },
+    "2298995205": {
+        "name": "CYBORG HOUND",
+        "plural": "CYBORG HOUNDS",
+        "comment": "questionable id as missing lowercase string"
+    },
     "1649987991": {
         "name": "Devastator",
         "plural": "Devastators"
@@ -234,6 +247,10 @@
     "3541110630": {
         "name": "Fleshmob",
         "plural": "Fleshmobs"
+    },
+    "540722535": {
+        "name": "Fleet Carrier",
+        "plural": "Fleet Carriers"
     },
     "1870840792": {
         "name": "Gatekeeper",

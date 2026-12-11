@@ -181,6 +181,7 @@ class Emojis:
         vote_snatchers = "<:ss:1537391055370977280>"
         noxious_strain = "<:ss:1568674009069916161>"
         caustic_strain = "<:ss:1568674009069916160>"
+        botnet_squadron = "<:ss:1580892282595319808>"
 
     @dataclass
     class PlanetFeatures:

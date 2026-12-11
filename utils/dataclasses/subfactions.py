@@ -137,6 +137,7 @@ class Subfactions:
             23741406,
             1371180916,
             4066406510,
+            2298995205, #cyborg hound, questionable id as missing lowercase string
         ],
     )
     MINDLESS_MASSES = Subfaction(
@@ -215,6 +216,18 @@ class Subfactions:
 
         ],
     )
+    BOTNET_SQUADRON = Subfaction(
+        3178831684,
+        "BOTNET SQUADRON",
+        Emojis.Subfactions.botnet_squadron,
+        1435,
+        1436,
+        Factions.automaton,
+        [
+            2432178480,
+            540722535,
+        ],
+    )
 
     _all: tuple[Subfaction] = (
         THE_JET_BRIGADE,
@@ -233,6 +246,7 @@ class Subfactions:
         VOTE_SNATCHERS,
         NOXIOUS_STRAIN,
         CAUSTIC_STRAIN,
+        BOTNET_SQUADRON,
     )
 
     @classmethod
